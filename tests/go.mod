@@ -5,7 +5,7 @@ go 1.26.8
 replace webtyp.com/rpc => ../
 
 require (
-	webtyp.com/crud v0.0.20
+	webtyp.com/crud v0.0.21
 	webtyp.com/model v0.2.26
 	webtyp.com/router v0.5.11
 	webtyp.com/rpc v0.2.31

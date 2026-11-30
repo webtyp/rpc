@@ -3,7 +3,7 @@ module webtyp.com/rpc
 go 1.26.8
 
 require (
-	webtyp.com/crud v0.0.20
+	webtyp.com/crud v0.0.21
 	webtyp.com/events v0.1.15
 	webtyp.com/fetch v0.1.30
 	webtyp.com/fmt v1.0.4
