@@ -232,12 +232,12 @@ func (m *filterTestMod) MountOperations(reg crud.Registry) {
 }
 
 func TestRPCGet_FilterTravelsAsPrefixedKeys(t *testing.T) {
-	var rawPath string
+	var rawQuery string
 
 	r := &mock.Router{}
 	r.Use(func(next router.HandlerFunc) router.HandlerFunc {
 		return func(c router.Context) {
-			rawPath = c.Path()
+			rawQuery = c.RawQuery()
 			next(c)
 		}
 	})
@@ -266,8 +266,8 @@ func TestRPCGet_FilterTravelsAsPrefixedKeys(t *testing.T) {
 		t.Fatal("timeout")
 	}
 
-	if !strings.Contains(rawPath, "filter.name=x") {
-		t.Errorf("expected request URL to contain 'filter.name=x', got %q", rawPath)
+	if !strings.Contains(rawQuery, "filter.name=x") {
+		t.Errorf("expected request query to contain 'filter.name=x', got %q", rawQuery)
 	}
 	if mod.gotFilter == nil {
 		t.Fatal("expected non-nil filter in callback")

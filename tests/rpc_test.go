@@ -3,6 +3,7 @@ package rpc_test
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -16,6 +17,11 @@ import (
 	"webtyp.com/storage"
 )
 
+// searchText is a text kind that enters text_search (webtyp.com/input does this for Text).
+type searchText struct{ model.Kind }
+
+func (searchText) SearchableText() {}
+
 type mockRecord struct {
 	ID  string
 	Msg string
@@ -27,7 +33,7 @@ func (m *mockRecord) IsNil() bool         { return m == nil }
 func (m *mockRecord) Schema() []model.Field {
 	return []model.Field{
 		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}},
-		{Name: "msg", Type: model.Text(), Item: model.ItemLabel},
+		{Name: "msg", Type: searchText{model.Text()}, Item: model.ItemLabel},
 	}
 }
 func (m *mockRecord) Pointers() []any                  { return []any{&m.ID, &m.Msg} }
@@ -52,11 +58,14 @@ func (fakeStore) ReadOne(rec model.Model, id string) error { return nil }
 func (fakeStore) ReadAll(newRow func() model.Model, q crud.Query, onRow func(model.Model)) error {
 	m := newRow()
 	*m.Pointers()[0].(*string) = "1"
-	if len(q.Conditions) > 0 {
-		if s, ok := q.Conditions[0].Value().(string); ok {
-			*m.Pointers()[1].(*string) = s
+	// Echo the searched words back so the test sees the search reached the store.
+	var words []string
+	for _, c := range q.Conditions {
+		if s, ok := c.Value().(string); ok {
+			words = append(words, strings.Trim(s, "%"))
 		}
 	}
+	*m.Pointers()[1].(*string) = strings.Join(words, " ")
 	onRow(m)
 	return nil
 }
@@ -99,15 +108,15 @@ func (m mockModule) MountOperations(reg crud.Registry) {
 			Update: model.AddMyBusinessRule,
 			Delete: model.AddMyBusinessRule,
 		},
-		Search: func(c crud.CurrentUser, text string) ([]storage.Condition, error) {
-			return []storage.Condition{storage.Eq("msg", text)}, nil
+		Search: func(c crud.CurrentUser, filter model.Model) ([]storage.Condition, error) {
+			return nil, nil
 		},
 		Update: func(c crud.CurrentUser, tx crud.Tx, old, next model.Model, fields []string) (crud.RuleAnswer, error) {
 			keyHits.Add(1)
-			return crud.ApplyAndPublish, nil
+			return crud.ApplyAndPublish(), nil
 		},
 		Delete: func(c crud.CurrentUser, tx crud.Tx, rec model.Model) (crud.RuleAnswer, error) {
-			return 0, model.Conflict("taken")
+			return crud.RuleAnswer{}, model.Conflict("taken")
 		},
 	})
 }
@@ -164,7 +173,7 @@ func TestRPCEcho(t *testing.T) {
 	}
 
 	if len(out) != 1 || out[0].Msg != "hello world" {
-		t.Fatalf("expected 1 record with 'hello world', got %+v", out)
+		t.Fatalf("expected 1 record with %q, got %q", "hello world", out[0].Msg)
 	}
 }
 
