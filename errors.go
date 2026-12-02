@@ -26,6 +26,16 @@ func (e *Error) Error() string {
 	return fmt.Sprintf("rpc: %d %s", e.Status, e.Body)
 }
 
+// Message returns the server's domain detail without the transport prefix
+// ("rpc: 409 "), falling back to Body when Detail is empty. UI layers translate
+// this string before showing it to the user.
+func (e *Error) Message() string {
+	if e.Detail != "" {
+		return e.Detail
+	}
+	return e.Body
+}
+
 // Kind lets model.KindOf answer in the browser what it answers on the server: the
 // status the server chose tells the kind (no answer at all is internal).
 func (e *Error) Kind() model.ErrorKind { return router.KindOfStatus(e.Status) }
