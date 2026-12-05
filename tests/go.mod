@@ -5,10 +5,10 @@ go 1.26.8
 replace webtyp.com/rpc => ../
 
 require (
-	webtyp.com/crud v0.0.21
+	webtyp.com/crud v0.0.23
 	webtyp.com/model v0.2.26
 	webtyp.com/router v0.5.11
-	webtyp.com/rpc v0.2.34
+	webtyp.com/rpc v0.2.35
 	webtyp.com/storage v0.2.8
 )
 
@@ -20,6 +20,7 @@ require (
 	webtyp.com/fetch v0.1.34 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
 	webtyp.com/files v0.0.4 // indirect
+	webtyp.com/filetype v0.1.3 // indirect
 	webtyp.com/fmt v1.0.4 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
