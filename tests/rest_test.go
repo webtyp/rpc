@@ -202,8 +202,8 @@ type typedFilter struct {
 	Name string
 }
 
-func (f *typedFilter) ModelName() string   { return "typed_filter" }
-func (f *typedFilter) IsNil() bool         { return f == nil }
+func (f *typedFilter) ModelName() string { return "typed_filter" }
+func (f *typedFilter) IsNil() bool       { return f == nil }
 func (f *typedFilter) Schema() []model.Field {
 	return []model.Field{{Name: "name", Type: model.Text()}}
 }

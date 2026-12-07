@@ -8,7 +8,7 @@ require (
 	webtyp.com/crud v0.0.26
 	webtyp.com/model v0.2.30
 	webtyp.com/router v0.5.11
-	webtyp.com/rpc v0.2.38
+	webtyp.com/rpc v0.2.39
 	webtyp.com/storage v0.2.9
 )
 

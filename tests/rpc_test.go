@@ -81,7 +81,6 @@ type mockModule struct{}
 
 var (
 	keyHits atomic.Int32
-	lastKey atomic.Value
 )
 
 func (m mockModule) ModelName() string { return "testmod" }
@@ -409,4 +408,3 @@ type emptyModule struct{}
 func (emptyModule) ModelName() string                  { return "" }
 func (emptyModule) Definition() model.ModuleDefinition { return defOf("") }
 func (emptyModule) MountOperations(reg crud.Registry)  {}
-
