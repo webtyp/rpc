@@ -4,7 +4,7 @@ go 1.26.8
 
 require (
 	webtyp.com/crud v0.0.28
-	webtyp.com/events v0.1.15
+	webtyp.com/events v0.1.17
 	webtyp.com/fetch v0.1.34
 	webtyp.com/fmt v1.0.4
 	webtyp.com/json v0.5.40

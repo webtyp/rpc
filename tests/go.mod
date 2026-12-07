@@ -10,7 +10,7 @@ require (
 	webtyp.com/input v0.2.9
 	webtyp.com/model v0.2.30
 	webtyp.com/router v0.5.17
-	webtyp.com/rpc v0.2.42
+	webtyp.com/rpc v0.2.43
 	webtyp.com/storage v0.2.9
 )
 
@@ -19,7 +19,7 @@ require (
 	webtyp.com/country v0.0.2 // indirect
 	webtyp.com/definitioncheck v0.0.3 // indirect
 	webtyp.com/escape v0.1.0 // indirect
-	webtyp.com/events v0.1.15 // indirect
+	webtyp.com/events v0.1.17 // indirect
 	webtyp.com/fetch v0.1.34 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
 	webtyp.com/filetype v0.1.3 // indirect
