@@ -8,9 +8,10 @@ import (
 )
 
 const (
-	msgKeyRequired = "rpc: idempotency key is required"
-	msgKeyedRead   = "rpc: a read has no idempotency key; use Call"
-	msgBadOp       = "rpc: invalid operation: "
+	msgKeyRequired     = "rpc: idempotency key is required"
+	msgKeyedRead       = "rpc: a read has no idempotency key; use Call"
+	msgBadOp           = "rpc: invalid operation: "
+	msgFileNeedsCreate = "rpc: a file is sent only with a create operation"
 )
 
 // Caller sends operations over HTTP. It implements router.Caller.
@@ -82,6 +83,35 @@ func (c *Caller) CallKeyed(op router.Operation, key string, body []byte, into mo
 	c.send(method, c.origin+path, "", key, body, into, done)
 }
 
+// SendFile uploads a file: the Create of an entity with a file field. It sends POST <prefix>/<module>/<entity> with
+// the record's fields as the query and the raw file as the body (application/octet-stream), and decodes the stored
+// record into into. Any other action than Create reaches done as an *Error with Status 0 and nothing is sent.
+//
+//	caller.SendFile(router.Operation{Module: "clinical_encounter", Entity: "visit_photo", Action: model.Create}, &photo, data, &photo, done)
+func (c *Caller) SendFile(op router.Operation, fields model.Encodable, file []byte, into model.Decodable, done func(err error)) {
+	method, path, ok := requestOf(DefaultPrefix, op)
+	if !ok {
+		c.fail(done, msgBadOp+op.String())
+		return
+	}
+	if method != methodPost {
+		c.fail(done, msgFileNeedsCreate)
+		return
+	}
+	url := c.origin + path
+	if fields != nil && !fields.IsNil() {
+		query, err := router.EncodeQuery(fields)
+		if err != nil {
+			c.fail(done, err.Error())
+			return
+		}
+		if query != "" {
+			url += "?" + query
+		}
+	}
+	fetch.Post(url).ContentTypeBinary().Body(file).Send(c.answer(into, done))
+}
+
 func (c *Caller) fail(done func(err error), text string) {
 	if done != nil {
 		done(&Error{Status: 0, Body: text})
@@ -109,7 +139,12 @@ func (c *Caller) send(method, url, query, key string, body []byte, into model.De
 	if hasBody(method) {
 		req = req.ContentTypeJSON().Body(body)
 	}
-	req.Send(func(resp *fetch.Response, err error) {
+	req.Send(c.answer(into, done))
+}
+
+// answer turns the response into the outcome done receives: a 2xx decoded into into, anything else an *Error.
+func (c *Caller) answer(into model.Decodable, done func(err error)) func(resp *fetch.Response, err error) {
+	return func(resp *fetch.Response, err error) {
 		if done == nil {
 			return
 		}
@@ -136,7 +171,8 @@ func (c *Caller) send(method, url, query, key string, body []byte, into model.De
 			}
 		}
 		done(nil)
-	})
+	}
 }
 
 var _ router.Caller = (*Caller)(nil)
+var _ router.FileSender = (*Caller)(nil)

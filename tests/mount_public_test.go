@@ -5,7 +5,7 @@ import (
 
 	"webtyp.com/crud"
 	"webtyp.com/model"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend/mock"
 	"webtyp.com/rpc"
 )
 

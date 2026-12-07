@@ -1,6 +1,6 @@
 # Test Suite
 
-Summary of tests covering `webtyp.com/rpc`. Tests run against standard library `routertest.Serve` in front of `router/mock`.
+Summary of tests covering `webtyp.com/rpc`. Tests run against standard library `routertest.Serve` in front of `router/backend/mock`.
 
 ## Test Inventory
 
@@ -26,6 +26,8 @@ Summary of tests covering `webtyp.com/rpc`. Tests run against standard library `
 | `TestMethodOf_PerAction` | `tests/rest_test.go` | `MethodOf` maps `Create`→POST, `Read`→GET, `Update`→PATCH, `Delete`→DELETE. |
 | `TestRequest_PerAction` | `tests/rest_test.go` | Single entity generates POST, GET, PATCH, DELETE on `/api/<module>/<entity>`. |
 | `TestRPCGet_ArgumentsTravelInTheQuery` | `tests/rest_test.go` | GET requests encode arguments in query parameters with no body and no Content-Type. |
+| `TestSendFile_UploadsOverHTTP` | `tests/sendfile_test.go` | A file travels as the raw body (application/octet-stream) with the fields in the query, and the server stores both. |
+| `TestSendFile_OnlyACreate` | `tests/sendfile_test.go` | Only a create sends a file; any other action is refused before anything leaves. |
 | `TestRPCGet_FilterTravelsAsPrefixedKeys` | `tests/rest_test.go` | Typed filter fields travel as `filter.<field>` query keys. |
 | `TestRPCResponses_AreNoStore` | `tests/rest_test.go` | Both GET and POST responses carry `Cache-Control: no-store`. |
 | `TestRPCMutations_RequireJSON` | `tests/rest_test.go` | Mutations require `Content-Type: application/json` (415 otherwise); GET requires none (200). |

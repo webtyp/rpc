@@ -42,7 +42,7 @@ import (
 	"webtyp.com/fmt"
 	"webtyp.com/model"
 	"webtyp.com/router"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend/mock"
 	"webtyp.com/rpc"
 )
 
@@ -70,6 +70,25 @@ func run(r router.Router, broker events.Publisher, mod crud.Module) error {
 func main() {
 	var r *mock.Router
 	_ = r
+}
+```
+
+### Step 2: Upload a file
+
+The Create of an entity with a file field ([`input.ImageFile`](https://github.com/webtyp/input)) goes through
+[`SendFile`](caller.go): the record's fields travel as the query and the raw file as the body
+(`application/octet-stream`); the server reads the type from the bytes and answers the stored record. Only a create
+sends a file. A screen asks the caller for the capability, so a transport that cannot upload is seen:
+
+```go
+func upload(caller router.Caller, photo *Photo, data []byte, done func(error)) {
+	sender, ok := caller.(router.FileSender)
+	if !ok {
+		done(errNoUpload)
+		return
+	}
+	op := router.Operation{Module: "album", Entity: "photo", Action: model.Create}
+	sender.SendFile(op, photo, data, photo, done)
 }
 ```
 

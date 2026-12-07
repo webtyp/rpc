@@ -14,9 +14,10 @@ const DefaultPrefix = "/api"
 const (
 	slash                      = "/"
 	contentTypeJSON            = "application/json"
+	contentTypeFile            = "application/octet-stream" // a raw file: the Create of an entity with a file field
 	contentTypeName            = "Content-Type"
 	statusUnsupportedMediaType = 415
-	msgNeedJSON                = "rpc: Content-Type must be application/json"
+	msgNeedJSON                = "rpc: Content-Type must be application/json, or application/octet-stream for a file"
 )
 
 var (
@@ -155,8 +156,9 @@ func guard(method string, h router.HandlerFunc, path string, log func(...any)) r
 	return func(c router.Context) {
 		c.SetHeader(headerCacheControl, cacheNoStore)
 		if hasBody(method) {
+			// Only the two types a cross-site form cannot send without a preflight: the browser blocks it before it arrives.
 			ct := c.GetHeader(contentTypeName)
-			if len(ct) < len(contentTypeJSON) || ct[:len(contentTypeJSON)] != contentTypeJSON {
+			if !hasPrefix(ct, contentTypeJSON) && ct != contentTypeFile {
 				c.WriteStatus(statusUnsupportedMediaType)
 				c.Write([]byte(msgNeedJSON))
 				return
@@ -190,3 +192,5 @@ func Mount(r router.Router, prefix string, log func(...any), public []crud.Publi
 	}
 	return nil
 }
+
+func hasPrefix(s, prefix string) bool { return len(s) >= len(prefix) && s[:len(prefix)] == prefix }
