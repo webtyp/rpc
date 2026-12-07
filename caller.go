@@ -174,5 +174,29 @@ func (c *Caller) answer(into model.Decodable, done func(err error)) func(resp *f
 	}
 }
 
+// FetchFile downloads the file of the record id: GET <prefix>/<module>/<entity>?id=<id> on the entity's file operation
+// (crud mounts it as "<entity>_file"). done receives the raw bytes and the Content-Type; any other outcome an *Error.
+//
+//	caller.FetchFile(router.Operation{Module: "clinical_encounter", Entity: "attachment_file", Action: model.Read}, id, done)
+func (c *Caller) FetchFile(op router.Operation, id string, done func(file []byte, mime string, err error)) {
+	method, path, ok := requestOf(DefaultPrefix, op)
+	if !ok || method != methodGet {
+		done(nil, "", &Error{Status: 0, Body: msgBadOp + op.String()})
+		return
+	}
+	fetch.Get(c.origin+path+"?id="+router.QueryEscape(id)).Send(func(resp *fetch.Response, err error) {
+		if err != nil {
+			done(nil, "", &Error{Status: 0, Body: err.Error()})
+			return
+		}
+		if resp.Status < 200 || resp.Status > 299 {
+			done(nil, "", &Error{Status: resp.Status, Body: resp.Text()})
+			return
+		}
+		done(resp.Body(), resp.GetHeader(router.HeaderContentType), nil)
+	})
+}
+
 var _ router.Caller = (*Caller)(nil)
 var _ router.FileSender = (*Caller)(nil)
+var _ router.FileFetcher = (*Caller)(nil)

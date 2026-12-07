@@ -138,3 +138,42 @@ func TestSendFile_OnlyACreate(t *testing.T) {
 		t.Fatalf("err = %v, want an *rpc.Error with Status 0", gotErr)
 	}
 }
+
+// A file uploaded over HTTP comes back over HTTP: FetchFile reads the entity's file operation for the record and
+// answers the raw bytes and the type the server sent.
+func TestFetchFile_DownloadsOverHTTP(t *testing.T) {
+	files := mem.New()
+	crud.SetDefaultFiles(files)
+	t.Cleanup(func() { crud.SetDefaultFiles(nil) })
+	r := &mock.Router{}
+	pub := []crud.Public{{Model: &photo{}, Actions: model.Create | model.Read}}
+	if err := rpc.Mount(r, rpc.DefaultPrefix, nil, pub, nil, photoModule{store: &photoStore{}}); err != nil {
+		t.Fatalf("Mount: %v", err)
+	}
+	caller := rpc.NewCaller(routertest.Serve(t, r).URL)
+	data := make([]byte, 64)
+	copy(data, []byte{0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n'})
+	sent := make(chan error, 1)
+	caller.SendFile(router.Operation{Module: "album", Entity: "photo", Action: model.Create}, &photo{ID: "p1"}, data, nil, func(err error) { sent <- err })
+	if err := <-sent; err != nil {
+		t.Fatalf("SendFile: %v", err)
+	}
+
+	type answer struct {
+		file []byte
+		mime string
+		err  error
+	}
+	got := make(chan answer, 1)
+	caller.FetchFile(router.Operation{Module: "album", Entity: "photo" + crud.FileOperationSuffix, Action: model.Read}, "p1", func(file []byte, mime string, err error) {
+		got <- answer{file, mime, err}
+	})
+	select {
+	case a := <-got:
+		if a.err != nil || !bytes.Equal(a.file, data) || a.mime != "image/png" {
+			t.Fatalf("FetchFile = %d bytes, %q, %v; want the 64 uploaded bytes, image/png", len(a.file), a.mime, a.err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("timeout")
+	}
+}
