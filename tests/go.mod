@@ -10,14 +10,14 @@ require (
 	webtyp.com/input v0.2.9
 	webtyp.com/model v0.2.32
 	webtyp.com/router v0.5.20
-	webtyp.com/rpc v0.2.48
+	webtyp.com/rpc v0.2.49
 	webtyp.com/storage v0.2.9
 )
 
 require (
 	webtyp.com/calendar v0.1.0 // indirect
 	webtyp.com/country v0.0.2 // indirect
-	webtyp.com/definitioncheck v0.0.3 // indirect
+	webtyp.com/definitioncheck v0.0.14 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/events v0.1.17 // indirect
 	webtyp.com/fetch v0.1.34 // indirect
