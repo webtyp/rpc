@@ -10,7 +10,7 @@ require (
 	webtyp.com/input v0.2.9
 	webtyp.com/model v0.2.31
 	webtyp.com/router v0.5.20
-	webtyp.com/rpc v0.2.46
+	webtyp.com/rpc v0.2.47
 	webtyp.com/storage v0.2.9
 )
 
@@ -22,7 +22,7 @@ require (
 	webtyp.com/events v0.1.17 // indirect
 	webtyp.com/fetch v0.1.34 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
-	webtyp.com/filetype v0.1.3 // indirect
+	webtyp.com/filetype v0.1.4 // indirect
 	webtyp.com/fmt v1.0.4 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/lang v0.1.25 // indirect
