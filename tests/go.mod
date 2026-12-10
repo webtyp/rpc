@@ -9,8 +9,8 @@ require (
 	webtyp.com/files v0.0.4
 	webtyp.com/input v0.2.15
 	webtyp.com/model v0.2.33
-	webtyp.com/router v0.5.22
-	webtyp.com/rpc v0.2.52
+	webtyp.com/router v0.5.23
+	webtyp.com/rpc v0.2.53
 	webtyp.com/storage v0.2.9
 )
 
