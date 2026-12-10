@@ -33,6 +33,12 @@ func MethodOf(a model.Action) string {
 	return ""
 }
 
+// Route is the HTTP method and path of an operation under DefaultPrefix, exactly as Caller sends it and Mount
+// serves it; an invalid operation has none. A client that signs a request before sending it signs these.
+//
+//	method, path, ok := rpc.Route(router.Operation{Module: "agenda", Entity: "patient", Action: model.Create}) // POST /api/agenda/patient
+func Route(op router.Operation) (method, path string, ok bool) { return requestOf(DefaultPrefix, op) }
+
 // requestOf is the HTTP request an operation uses: the method is the action, the path is the resource.
 // The server registers it and the client sends it, so the two cannot drift apart. An invalid operation has none.
 //

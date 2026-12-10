@@ -16,12 +16,34 @@ const (
 
 // Caller sends operations over HTTP. It implements router.Caller.
 type Caller struct {
-	origin string
+	origin  string
+	headers []header // sent with every request (WithHeader)
 }
+
+// header is one request header WithHeader adds.
+type header struct{ name, value string }
 
 // NewCaller returns a Caller for origin ("" = the page's own origin). Uses DefaultPrefix.
 func NewCaller(origin string) *Caller {
 	return &Caller{origin: origin}
+}
+
+// WithHeader returns a copy of c that also sends the header name: value with every request; c is unchanged. A queue
+// uses it to send a credential stored with one write (dbsync sends a delivery permit, auth/devicepermit).
+//
+//	caller.WithHeader(devicepermit.Header, value).CallKeyed(op, mutationID, body, nil, done)
+func (c *Caller) WithHeader(name, value string) *Caller {
+	headers := make([]header, len(c.headers), len(c.headers)+1)
+	copy(headers, c.headers)
+	return &Caller{origin: c.origin, headers: append(headers, header{name: name, value: value})}
+}
+
+// dress adds the headers of WithHeader to req.
+func (c *Caller) dress(req *fetch.Request) *fetch.Request {
+	for _, h := range c.headers {
+		req.Header(h.name, h.value)
+	}
+	return req
 }
 
 // Dispatch is Call without a result: fire and forget.
@@ -89,6 +111,32 @@ func (c *Caller) CallKeyed(op router.Operation, key string, body []byte, into mo
 //
 //	caller.SendFile(router.Operation{Module: "clinical_encounter", Entity: "visit_photo", Action: model.Create}, &photo, data, &photo, done)
 func (c *Caller) SendFile(op router.Operation, fields model.Encodable, file []byte, into model.Decodable, done func(err error)) {
+	query := ""
+	if fields != nil && !fields.IsNil() {
+		q, err := router.EncodeQuery(fields)
+		if err != nil {
+			c.fail(done, err.Error())
+			return
+		}
+		query = q
+	}
+	c.sendFile(op, "", query, file, into, done)
+}
+
+// SendFileKeyed is SendFile for a queue: the record's fields arrive already encoded as a query (as the queue stored
+// them) and the request carries router.HeaderIdempotencyKey = key, so a server running the idempotency middleware
+// stores a resent file once. key == "" reaches done as an *Error with Status 0 and nothing is sent.
+//
+//	caller.SendFileKeyed(op, mutationID, "caption=Knee&id=1733.2", data, nil, done)
+func (c *Caller) SendFileKeyed(op router.Operation, key, query string, file []byte, into model.Decodable, done func(err error)) {
+	if key == "" {
+		c.fail(done, msgKeyRequired)
+		return
+	}
+	c.sendFile(op, key, query, file, into, done)
+}
+
+func (c *Caller) sendFile(op router.Operation, key, query string, file []byte, into model.Decodable, done func(err error)) {
 	method, path, ok := requestOf(DefaultPrefix, op)
 	if !ok {
 		c.fail(done, msgBadOp+op.String())
@@ -99,17 +147,14 @@ func (c *Caller) SendFile(op router.Operation, fields model.Encodable, file []by
 		return
 	}
 	url := c.origin + path
-	if fields != nil && !fields.IsNil() {
-		query, err := router.EncodeQuery(fields)
-		if err != nil {
-			c.fail(done, err.Error())
-			return
-		}
-		if query != "" {
-			url += "?" + query
-		}
+	if query != "" {
+		url += "?" + query
 	}
-	fetch.Post(url).ContentTypeBinary().Body(file).Send(c.answer(into, done))
+	req := c.dress(fetch.Post(url).ContentTypeBinary().Body(file))
+	if key != "" {
+		req.Header(router.HeaderIdempotencyKey, key)
+	}
+	req.Send(c.answer(into, done))
 }
 
 func (c *Caller) fail(done func(err error), text string) {
@@ -133,6 +178,7 @@ func (c *Caller) send(method, url, query, key string, body []byte, into model.De
 	default:
 		req = fetch.Delete(url)
 	}
+	c.dress(req)
 	if key != "" {
 		req.Header(router.HeaderIdempotencyKey, key)
 	}
@@ -184,7 +230,7 @@ func (c *Caller) FetchFile(op router.Operation, id string, done func(file []byte
 		done(nil, "", &Error{Status: 0, Body: msgBadOp + op.String()})
 		return
 	}
-	fetch.Get(c.origin+path+"?id="+router.QueryEscape(id)).Send(func(resp *fetch.Response, err error) {
+	c.dress(fetch.Get(c.origin + path + "?id=" + router.QueryEscape(id))).Send(func(resp *fetch.Response, err error) {
 		if err != nil {
 			done(nil, "", &Error{Status: 0, Body: err.Error()})
 			return

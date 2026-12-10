@@ -2,6 +2,9 @@ package rpc_test
 
 import (
 	"bytes"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 
@@ -175,5 +178,39 @@ func TestFetchFile_DownloadsOverHTTP(t *testing.T) {
 		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("timeout")
+	}
+}
+
+// SendFileKeyed carries the queue's key as the Idempotency-Key header, the stored query as is and the file as the body.
+func TestSendFileKeyed_SendsKeyQueryAndBody(t *testing.T) {
+	type seen struct {
+		key, query string
+		body       []byte
+	}
+	got := make(chan seen, 1)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		got <- seen{r.Header.Get(router.HeaderIdempotencyKey), r.URL.RawQuery, body}
+		w.Write([]byte("{}"))
+	}))
+	defer srv.Close()
+	done := make(chan error, 1)
+	rpc.NewCaller(srv.URL).SendFileKeyed(router.Operation{Module: "album", Entity: "photo", Action: model.Create},
+		"m1", "caption=Knee&id=p1", []byte{1, 2, 3}, nil, func(err error) { done <- err })
+	if err := <-done; err != nil {
+		t.Fatalf("SendFileKeyed: %v", err)
+	}
+	s := <-got
+	if s.key != "m1" || s.query != "caption=Knee&id=p1" || !bytes.Equal(s.body, []byte{1, 2, 3}) {
+		t.Fatalf("server saw key %q query %q body %v", s.key, s.query, s.body)
+	}
+}
+
+// Without a key nothing leaves: a queue must never send a file it could not deduplicate.
+func TestSendFileKeyed_NeedsAKey(t *testing.T) {
+	var gotErr error
+	rpc.NewCaller("http://unused.invalid").SendFileKeyed(router.Operation{Module: "album", Entity: "photo", Action: model.Create}, "", "", []byte{1}, nil, func(err error) { gotErr = err })
+	if e, ok := gotErr.(*rpc.Error); !ok || e.Status != 0 {
+		t.Fatalf("err = %v, want an *rpc.Error with Status 0", gotErr)
 	}
 }

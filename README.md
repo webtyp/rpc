@@ -89,6 +89,12 @@ func upload(caller router.Caller, photo *Photo, data []byte, done func(error)) {
 	}
 	op := router.Operation{Module: "album", Entity: "photo", Action: model.Create}
 	sender.SendFile(op, photo, data, photo, done)
+	// Queued retry with Idempotency-Key:
+	caller.(*rpc.Caller).SendFileKeyed(op, mutationID, "caption=Knee&id=1733.2", data, nil, done) // a queue's upload: sent once
+	// A copy that sends one more header with every request (dbsync sends a write's delivery permit with it):
+	caller.(*rpc.Caller).WithHeader("Delivery-Permit", permit).CallKeyed(op, mutationID, body, nil, done)
+	// The method and path an operation travels on, for a client that signs requests:
+	method, path, ok := rpc.Route(op) // POST /api/album/photo
 }
 ```
 
