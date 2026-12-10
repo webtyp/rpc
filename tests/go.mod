@@ -10,7 +10,7 @@ require (
 	webtyp.com/input v0.2.16
 	webtyp.com/model v0.2.34
 	webtyp.com/router v0.5.23
-	webtyp.com/rpc v0.2.55
+	webtyp.com/rpc v0.2.56
 	webtyp.com/storage v0.2.9
 )
 

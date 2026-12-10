@@ -28,6 +28,9 @@ func NewCaller(origin string) *Caller {
 	return &Caller{origin: origin}
 }
 
+// Origin returns the origin given to NewCaller.
+func (c *Caller) Origin() string { return c.origin }
+
 // WithHeader returns a copy of c that also sends the header name: value with every request; c is unchanged. A queue
 // uses it to send a credential stored with one write (dbsync sends a delivery permit, auth/devicepermit).
 //
