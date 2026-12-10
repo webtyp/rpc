@@ -8,7 +8,7 @@ require (
 	webtyp.com/fetch v0.1.34
 	webtyp.com/fmt v1.0.4
 	webtyp.com/json v0.5.40
-	webtyp.com/model v0.2.32
+	webtyp.com/model v0.2.33
 	webtyp.com/router v0.5.22
 )
 
