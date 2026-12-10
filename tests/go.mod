@@ -7,7 +7,7 @@ replace webtyp.com/rpc => ../
 require (
 	webtyp.com/crud v0.0.42
 	webtyp.com/files v0.0.4
-	webtyp.com/input v0.2.15
+	webtyp.com/input v0.2.16
 	webtyp.com/model v0.2.33
 	webtyp.com/router v0.5.23
 	webtyp.com/rpc v0.2.53
