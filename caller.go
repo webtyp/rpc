@@ -202,7 +202,11 @@ func (c *Caller) answer(into model.Decodable, done func(err error)) func(resp *f
 			return
 		}
 		if resp.Status < 200 || resp.Status > 299 {
-			errResp := &Error{Status: resp.Status, Body: resp.Text()}
+			errResp := &Error{
+				Status:    resp.Status,
+				Body:      resp.Text(),
+				Challenge: resp.GetHeader(router.HeaderWWWAuthenticate),
+			}
 			if len(errResp.Body) > 0 && errResp.Body[0] == '{' {
 				var p router.Problem
 				if decodeErr := json.Decode(errResp.Body, &p); decodeErr == nil {
@@ -239,7 +243,11 @@ func (c *Caller) FetchFile(op router.Operation, id string, done func(file []byte
 			return
 		}
 		if resp.Status < 200 || resp.Status > 299 {
-			done(nil, "", &Error{Status: resp.Status, Body: resp.Text()})
+			done(nil, "", &Error{
+				Status:    resp.Status,
+				Body:      resp.Text(),
+				Challenge: resp.GetHeader(router.HeaderWWWAuthenticate),
+			})
 			return
 		}
 		done(resp.Body(), resp.GetHeader(router.HeaderContentType), nil)

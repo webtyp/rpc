@@ -10,10 +10,11 @@ import (
 // got an answer (Status 0). Callers that must tell "refused" (4xx) from "try later" (0, 5xx)
 // assert it: if e, ok := err.(*rpc.Error); ok { ... }.
 type Error struct {
-	Status int    // HTTP status; 0 = network failure, no answer
-	Body   string // response body as text (the handler's message), or the network error text
-	Detail string // the problem's detail, when the server sent one
-	Field  string // the field that failed, "" when none
+	Status    int    // HTTP status; 0 = network failure, no answer
+	Body      string // response body as text (the handler's message), or the network error text
+	Detail    string // the problem's detail, when the server sent one
+	Field     string // the field that failed, "" when none
+	Challenge string // WWW-Authenticate header sent with 401, "" when none
 }
 
 func (e *Error) Error() string {
