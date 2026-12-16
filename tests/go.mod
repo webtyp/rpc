@@ -5,19 +5,19 @@ go 1.26.8
 replace webtyp.com/rpc => ../
 
 require (
-	webtyp.com/crud v0.0.47
+	webtyp.com/crud v0.0.48
 	webtyp.com/files v0.0.4
 	webtyp.com/input v0.2.18
 	webtyp.com/model v0.2.35
 	webtyp.com/router v0.5.25
-	webtyp.com/rpc v0.2.58
+	webtyp.com/rpc v0.2.59
 	webtyp.com/storage v0.2.9
 )
 
 require (
 	webtyp.com/calendar v0.1.0 // indirect
 	webtyp.com/country v0.0.2 // indirect
-	webtyp.com/definitioncheck v0.0.16 // indirect
+	webtyp.com/definitioncheck v0.0.17 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/events v0.1.22 // indirect
 	webtyp.com/fetch v0.1.34 // indirect

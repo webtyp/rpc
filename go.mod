@@ -3,7 +3,7 @@ module webtyp.com/rpc
 go 1.26.8
 
 require (
-	webtyp.com/crud v0.0.47
+	webtyp.com/crud v0.0.48
 	webtyp.com/events v0.1.22
 	webtyp.com/fetch v0.1.34
 	webtyp.com/fmt v1.0.4
@@ -14,7 +14,7 @@ require (
 
 require (
 	webtyp.com/calendar v0.1.0 // indirect
-	webtyp.com/definitioncheck v0.0.16 // indirect
+	webtyp.com/definitioncheck v0.0.17 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
 	webtyp.com/files v0.0.4 // indirect
