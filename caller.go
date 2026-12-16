@@ -1,10 +1,13 @@
 package rpc
 
 import (
+	"webtyp.com/backoff"
 	"webtyp.com/fetch"
+	. "webtyp.com/fmt"
 	"webtyp.com/json"
 	"webtyp.com/model"
 	"webtyp.com/router"
+	"webtyp.com/time"
 )
 
 const (
@@ -72,7 +75,7 @@ func (c *Caller) Call(op router.Operation, args model.Encodable, into model.Deco
 			}
 			query = q
 		}
-		c.send(method, c.origin+path, query, "", nil, into, done)
+		c.sendReadWithRetries(c.origin+path, query, into, done, 0)
 		return
 	}
 	var body []byte
@@ -191,6 +194,44 @@ func (c *Caller) send(method, url, query, key string, body []byte, into model.De
 	req.Send(c.answer(into, done))
 }
 
+const maxReadRetries = 3 // a read that got no answer, or 502/503/504, is sent again up to 3 times (D23)
+
+// retryAfterSeconds reads a Retry-After given in seconds; anything else (empty, a date) is 0.
+func retryAfterSeconds(header string) int {
+	n, err := Convert(header).Int()
+	if err != nil || n < 0 {
+		return 0
+	}
+	return n
+}
+
+// waitBeforeReadRetry is the framework's one wait towards the server (D26), never shorter than what the server
+// asked for with Retry-After.
+func waitBeforeReadRetry(failures int64, e *Error) time.Duration {
+	wait := backoff.WaitBeforeCallingServerAgain(failures)
+	if asked := time.Duration(e.RetryAfterSeconds) * time.Second; asked > wait {
+		return asked
+	}
+	return wait
+}
+
+func serverDidNotAnswer(status int) bool { return status == 0 || status == 502 || status == 503 || status == 504 }
+
+// sendReadWithRetries is send for a GET that tries again (maxReadRetries) while the server does not answer.
+func (c *Caller) sendReadWithRetries(url, query string, into model.Decodable, done func(err error), failures int64) {
+	c.send(methodGet, url, query, "", nil, into, func(err error) {
+		if e, ok := err.(*Error); ok && failures < maxReadRetries && serverDidNotAnswer(e.Status) {
+			time.AfterFunc(int(waitBeforeReadRetry(failures+1, e)/time.Millisecond), func() {
+				c.sendReadWithRetries(url, query, into, done, failures+1)
+			})
+			return
+		}
+		if done != nil {
+			done(err)
+		}
+	})
+}
+
 // answer turns the response into the outcome done receives: a 2xx decoded into into, anything else an *Error.
 func (c *Caller) answer(into model.Decodable, done func(err error)) func(resp *fetch.Response, err error) {
 	return func(resp *fetch.Response, err error) {
@@ -203,9 +244,10 @@ func (c *Caller) answer(into model.Decodable, done func(err error)) func(resp *f
 		}
 		if resp.Status < 200 || resp.Status > 299 {
 			errResp := &Error{
-				Status:    resp.Status,
-				Body:      resp.Text(),
-				Challenge: resp.GetHeader(router.HeaderWWWAuthenticate),
+				Status:            resp.Status,
+				Body:              resp.Text(),
+				Challenge:         resp.GetHeader(router.HeaderWWWAuthenticate),
+				RetryAfterSeconds: retryAfterSeconds(resp.GetHeader(router.HeaderRetryAfter)),
 			}
 			if len(errResp.Body) > 0 && errResp.Body[0] == '{' {
 				var p router.Problem

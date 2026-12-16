@@ -29,6 +29,17 @@ HTTP transport binding for [`crud.Module`](https://github.com/webtyp/crud) opera
 | `model.Update` | `PATCH` | `/api/<module>/<entity>` | JSON body `{ids, fields, record}` |
 | `model.Delete` | `DELETE` | `/api/<module>/<entity>` | JSON body `{ids}` |
 
+### Reads retry, writes do not
+
+`Caller.Call` retries only reads (`model.Read` / `GET`), up to 3 times, when the server did not answer (`Status == 0`) or answered `502`, `503`, or `504`. It waits using `backoff.WaitBeforeCallingServerAgain` (or longer if the response carries `Retry-After`).
+
+| Status | Read (`GET`) | Write (`POST`/`PATCH`/`DELETE`) |
+|---|---|---|
+| `0`, `502`, `503`, `504` | Retried up to 3 times | Not retried (returns `*rpc.Error`) |
+| `4xx` (e.g. `404`, `409`) | Not retried | Not retried |
+
+Reads are safe to repeat because `GET` is idempotent (RFC 9110 §9.2.2); offline-capable writes go through `outbox` / `dbsync` with `CallKeyed`.
+
 ### Step 1: Mount module operations and call via REST
 
 Mount module operations on any [`router.Router`](https://github.com/webtyp/router) and execute calls using [`rpc.Caller`](caller.go):

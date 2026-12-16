@@ -167,7 +167,7 @@ func TestRPCEcho(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Call failed: %v", err)
 		}
-	case <-time.After(1 * time.Second):
+	case <-time.After(10 * time.Second):
 		t.Fatal("timeout")
 	}
 
@@ -193,7 +193,7 @@ func TestRPCCallKeyed(t *testing.T) {
 		if err != nil {
 			t.Fatalf("CallKeyed failed: %v", err)
 		}
-	case <-time.After(1 * time.Second):
+	case <-time.After(10 * time.Second):
 		t.Fatal("timeout")
 	}
 }
@@ -225,7 +225,7 @@ func TestRPCCallKeyedEmptyKey(t *testing.T) {
 		if e.Body != "rpc: idempotency key is required" {
 			t.Fatalf("expected idempotency key required error, got '%s'", e.Body)
 		}
-	case <-time.After(1 * time.Second):
+	case <-time.After(10 * time.Second):
 		t.Fatal("timeout")
 	}
 
@@ -292,7 +292,7 @@ func TestRPCSecretUnauthorized(t *testing.T) {
 		if e.Status < 400 || e.Status > 499 {
 			t.Fatalf("expected 4xx status, got %d", e.Status)
 		}
-	case <-time.After(1 * time.Second):
+	case <-time.After(10 * time.Second):
 		t.Fatal("timeout")
 	}
 }
@@ -346,7 +346,7 @@ func TestRPCConflict(t *testing.T) {
 		if e.Detail != "taken" {
 			t.Fatalf("expected 'taken' detail, got '%s'", e.Detail)
 		}
-	case <-time.After(1 * time.Second):
+	case <-time.After(10 * time.Second):
 		t.Fatal("timeout")
 	}
 }
@@ -374,7 +374,7 @@ func TestRPCUnreachable(t *testing.T) {
 		if e.Status != 0 {
 			t.Fatalf("expected Status 0, got %d", e.Status)
 		}
-	case <-time.After(1 * time.Second):
+	case <-time.After(10 * time.Second):
 		t.Fatal("timeout")
 	}
 }

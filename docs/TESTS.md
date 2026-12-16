@@ -44,3 +44,8 @@ Summary of tests covering `webtyp.com/rpc`. Tests run against standard library `
 | [TestSendFileKeyed_NeedsAKey](../tests/sendfile_test.go) | without a key nothing is sent |
 | [TestWithHeader_SentWithEveryRequestOfTheCopy](../tests/header_test.go) | the copy sends its header with each request; the original sends none |
 | [TestRoute_IsWhatTheCallerSends](../tests/header_test.go) | an operation's method and path; an invalid one has none |
+| [TestCaller_ReadRetriesUntilAnswer](../tests/retry_test.go) | a read receiving 503 twice then 200 succeeds after 3 requests |
+| [TestCaller_ReadGivesUpAfterThreeRetries](../tests/retry_test.go) | a read receiving 503 on every attempt stops after 3 retries (4 requests) |
+| [TestCaller_WriteNeverRetries](../tests/retry_test.go) | a write (Create) receiving 503 fails after 1 request without retrying |
+| [TestCaller_ReadDoesNotRetryRefusal](../tests/retry_test.go) | a read receiving 404 fails after 1 request without retrying |
+| [TestCaller_ReadHonoursRetryAfter](../tests/retry_test.go) | a read receiving 503 with Retry-After: 1 waits at least 1s before retrying |

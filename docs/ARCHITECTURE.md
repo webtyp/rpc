@@ -38,6 +38,14 @@ On the server, `mock.Router` / `routertest.Serve` decodes arguments via `router.
 ### Why a Read Has No Idempotency Key
 Idempotency keys (`router.HeaderIdempotencyKey`) exist to prevent duplicate mutations when network retries occur. A read (`GET`) is inherently idempotent and safe to repeat without side effects; setting an idempotency key on a read makes no sense. Consequently, `Caller.CallKeyed` explicitly refuses any operation with `model.Read` with a client-side error before network transmission.
 
+### Reads retry, writes do not
+`Caller.Call` retries only `GET` (`model.Read`) up to 3 times on `Status == 0`, `502`, `503`, or `504`, waiting `backoff.WaitBeforeCallingServerAgain` (respecting `Retry-After`). Writes (`POST`, `PATCH`, `DELETE`), `CallKeyed`, and `SendFile` are never retried here: offline-capable writes go through `outbox` / `dbsync`.
+
+| Status | `GET` (`model.Read`) | `POST` / `PATCH` / `DELETE` |
+|---|---|---|
+| `0`, `502`, `503`, `504` | Retried up to 3 times | Never retried |
+| `4xx` | Never retried | Never retried |
+
 ## 4. Security Boundaries & Contracts
 
 ### Cache-Control: no-store

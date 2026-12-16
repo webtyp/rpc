@@ -3,6 +3,7 @@ module webtyp.com/rpc
 go 1.26.8
 
 require (
+	webtyp.com/backoff v0.0.0-00010101000000-000000000000
 	webtyp.com/crud v0.0.49
 	webtyp.com/events v0.1.22
 	webtyp.com/fetch v0.1.34
@@ -10,10 +11,13 @@ require (
 	webtyp.com/json v0.5.40
 	webtyp.com/model v0.2.35
 	webtyp.com/router v0.5.25
+	webtyp.com/time v0.6.8
 )
 
 require (
+	webtyp.com/base64 v0.0.6 // indirect
 	webtyp.com/calendar v0.1.0 // indirect
+	webtyp.com/crypto v0.0.34 // indirect
 	webtyp.com/definitioncheck v0.0.17 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
@@ -22,6 +26,10 @@ require (
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/securityevent v0.0.10 // indirect
 	webtyp.com/storage v0.2.9 // indirect
-	webtyp.com/time v0.6.8 // indirect
 	webtyp.com/unixid v0.3.6 // indirect
+)
+
+replace (
+	webtyp.com/backoff => ../backoff
+	webtyp.com/router => ../router
 )
