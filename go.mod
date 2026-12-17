@@ -4,7 +4,7 @@ go 1.26.8
 
 require (
 	webtyp.com/backoff v0.2.4
-	webtyp.com/crud v0.0.49
+	webtyp.com/crud v0.0.50
 	webtyp.com/events v0.1.22
 	webtyp.com/fetch v0.1.34
 	webtyp.com/fmt v1.0.4
@@ -25,7 +25,7 @@ require (
 	webtyp.com/filetype v0.1.5 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/securityevent v0.0.10 // indirect
-	webtyp.com/storage v0.2.9 // indirect
+	webtyp.com/storage v0.2.14 // indirect
 	webtyp.com/unixid v0.3.6 // indirect
 )
 
