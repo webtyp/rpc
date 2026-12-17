@@ -4,8 +4,6 @@ go 1.26.8
 
 replace webtyp.com/rpc => ../
 
-replace webtyp.com/backoff => ../../backoff
-
 replace webtyp.com/router => ../../router
 
 require (
@@ -19,7 +17,7 @@ require (
 )
 
 require (
-	webtyp.com/backoff v0.0.0-00010101000000-000000000000 // indirect
+	webtyp.com/backoff v0.2.4 // indirect
 	webtyp.com/base64 v0.0.6 // indirect
 	webtyp.com/calendar v0.1.0 // indirect
 	webtyp.com/country v0.0.2 // indirect

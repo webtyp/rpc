@@ -3,7 +3,7 @@ module webtyp.com/rpc
 go 1.26.8
 
 require (
-	webtyp.com/backoff v0.0.0-00010101000000-000000000000
+	webtyp.com/backoff v0.2.4
 	webtyp.com/crud v0.0.49
 	webtyp.com/events v0.1.22
 	webtyp.com/fetch v0.1.34
@@ -29,7 +29,4 @@ require (
 	webtyp.com/unixid v0.3.6 // indirect
 )
 
-replace (
-	webtyp.com/backoff => ../backoff
-	webtyp.com/router => ../router
-)
+replace webtyp.com/router => ../router
