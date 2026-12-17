@@ -4,13 +4,13 @@ go 1.26.8
 
 require (
 	webtyp.com/backoff v0.2.4
-	webtyp.com/crud v0.0.50
+	webtyp.com/crud v0.0.51
 	webtyp.com/events v0.1.22
 	webtyp.com/fetch v0.1.34
 	webtyp.com/fmt v1.0.4
 	webtyp.com/json v0.5.40
 	webtyp.com/model v0.2.35
-	webtyp.com/router v0.5.25
+	webtyp.com/router v0.5.26
 	webtyp.com/time v0.6.8
 )
 
@@ -28,5 +28,3 @@ require (
 	webtyp.com/storage v0.2.14 // indirect
 	webtyp.com/unixid v0.3.6 // indirect
 )
-
-replace webtyp.com/router => ../router
