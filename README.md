@@ -117,3 +117,7 @@ func upload(caller router.Caller, photo *Photo, data []byte, done func(error)) {
 | 2 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Details on REST mapping, `Cache-Control: no-store`, CSRF mitigation, and idempotency rules. |
 | 3 | [docs/diagrams/REST_FLOW.md](docs/diagrams/REST_FLOW.md) | Sequence diagram of requests flowing through `requestOf`, router, and guard middleware. |
 | 4 | [docs/TESTS.md](docs/TESTS.md) | Inventory of all unit and integration tests and what each verifies. |
+
+## Waiting indicator
+
+`rpc.WatchInFlight(fn)` reports, each time it changes, how many `Caller` requests are waiting (`waits`) and whether a big answer (16 KB or more) is being read right now (`heavy`): reading it blocks the screen, so the indicator must show at once and the page gets one frame to draw it first. The wait ends after the caller's `done` has run, so reading and drawing count as waiting. `nil` removes the watcher. The app layout uses it to show one busy bar for every wait.

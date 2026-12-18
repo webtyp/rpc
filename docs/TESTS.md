@@ -49,3 +49,5 @@ Summary of tests covering `webtyp.com/rpc`. Tests run against standard library `
 | [TestCaller_WriteNeverRetries](../tests/retry_test.go) | a write (Create) receiving 503 fails after 1 request without retrying |
 | [TestCaller_ReadDoesNotRetryRefusal](../tests/retry_test.go) | a read receiving 404 fails after 1 request without retrying |
 | [TestCaller_ReadHonoursRetryAfter](../tests/retry_test.go) | a read receiving 503 with Retry-After: 1 waits at least 1s before retrying |
+| [TestWatchInFlightFollowsTheRequests](../tests/inflight_test.go) | the watcher sees 1 when a request leaves and 0 when its answer (success or failure) arrives |
+| [TestWatchInFlightMarksBigAnswersAsHeavy](../tests/inflight_test.go) | a big answer is reported as heavy while it is read, and the wait only ends after done has run |

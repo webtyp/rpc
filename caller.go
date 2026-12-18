@@ -160,7 +160,7 @@ func (c *Caller) sendFile(op router.Operation, key, query string, file []byte, i
 	if key != "" {
 		req.Header(router.HeaderIdempotencyKey, key)
 	}
-	req.Send(c.answer(into, done))
+	req.Send(c.answer(sent(), into, done))
 }
 
 func (c *Caller) fail(done func(err error), text string) {
@@ -191,7 +191,7 @@ func (c *Caller) send(method, url, query, key string, body []byte, into model.De
 	if hasBody(method) {
 		req = req.ContentTypeJSON().Body(body)
 	}
-	req.Send(c.answer(into, done))
+	req.Send(c.answer(sent(), into, done))
 }
 
 const maxReadRetries = 3 // a read that got no answer, or 502/503/504, is sent again up to 3 times (D23)
@@ -215,7 +215,9 @@ func waitBeforeReadRetry(failures int64, e *Error) time.Duration {
 	return wait
 }
 
-func serverDidNotAnswer(status int) bool { return status == 0 || status == 502 || status == 503 || status == 504 }
+func serverDidNotAnswer(status int) bool {
+	return status == 0 || status == 502 || status == 503 || status == 504
+}
 
 // sendReadWithRetries is send for a GET that tries again (maxReadRetries) while the server does not answer.
 func (c *Caller) sendReadWithRetries(url, query string, into model.Decodable, done func(err error), failures int64) {
@@ -233,40 +235,57 @@ func (c *Caller) sendReadWithRetries(url, query string, into model.Decodable, do
 }
 
 // answer turns the response into the outcome done receives: a 2xx decoded into into, anything else an *Error.
-func (c *Caller) answer(into model.Decodable, done func(err error)) func(resp *fetch.Response, err error) {
+func (c *Caller) answer(answered func(), into model.Decodable, done func(err error)) func(resp *fetch.Response, err error) {
 	return func(resp *fetch.Response, err error) {
-		if done == nil {
+		if done != nil && err == nil && len(resp.Body()) >= heavyBytes {
+			// Reading a big answer blocks the screen for as long as it takes: say so, and give the page one frame to
+			// draw the busy bar before it blocks (the bar keeps sweeping while the thread is busy).
+			finished := working()
+			time.AfterFunc(yieldMs, func() {
+				c.deliver(resp, err, into, done)
+				finished()
+				answered()
+			})
 			return
 		}
-		if err != nil {
-			done(&Error{Status: 0, Body: err.Error()})
-			return
-		}
-		if resp.Status < 200 || resp.Status > 299 {
-			errResp := &Error{
-				Status:            resp.Status,
-				Body:              resp.Text(),
-				Challenge:         resp.GetHeader(router.HeaderWWWAuthenticate),
-				RetryAfterSeconds: retryAfterSeconds(resp.GetHeader(router.HeaderRetryAfter)),
-			}
-			if len(errResp.Body) > 0 && errResp.Body[0] == '{' {
-				var p router.Problem
-				if decodeErr := json.Decode(errResp.Body, &p); decodeErr == nil {
-					errResp.Detail = p.Detail
-					errResp.Field = p.Field
-				}
-			}
-			done(errResp)
-			return
-		}
-		if into != nil {
-			if respText := resp.Text(); len(respText) > 0 {
-				done(json.Decode(respText, into))
-				return
-			}
-		}
-		done(nil)
+		c.deliver(resp, err, into, done)
+		answered()
 	}
+}
+
+// deliver hands done the outcome of the response: a 2xx decoded into into, anything else an *Error.
+func (c *Caller) deliver(resp *fetch.Response, err error, into model.Decodable, done func(err error)) {
+	if done == nil {
+		return
+	}
+	if err != nil {
+		done(&Error{Status: 0, Body: err.Error()})
+		return
+	}
+	if resp.Status < 200 || resp.Status > 299 {
+		errResp := &Error{
+			Status:            resp.Status,
+			Body:              resp.Text(),
+			Challenge:         resp.GetHeader(router.HeaderWWWAuthenticate),
+			RetryAfterSeconds: retryAfterSeconds(resp.GetHeader(router.HeaderRetryAfter)),
+		}
+		if len(errResp.Body) > 0 && errResp.Body[0] == '{' {
+			var p router.Problem
+			if decodeErr := json.Decode(errResp.Body, &p); decodeErr == nil {
+				errResp.Detail = p.Detail
+				errResp.Field = p.Field
+			}
+		}
+		done(errResp)
+		return
+	}
+	if into != nil {
+		if respText := resp.Text(); len(respText) > 0 {
+			done(json.Decode(respText, into))
+			return
+		}
+	}
+	done(nil)
 }
 
 // FetchFile downloads the file of the record id: GET <prefix>/<module>/<entity>?id=<id> on the entity's file operation
