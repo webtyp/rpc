@@ -5,13 +5,13 @@ go 1.26.8
 replace webtyp.com/rpc => ../
 
 require (
-	webtyp.com/crud v0.0.57
+	webtyp.com/crud v0.0.58
 	webtyp.com/files v0.0.4
 	webtyp.com/input v0.2.20
-	webtyp.com/model v0.2.36
-	webtyp.com/router v0.5.29
-	webtyp.com/rpc v0.2.66
-	webtyp.com/storage v0.2.16
+	webtyp.com/model v0.2.38
+	webtyp.com/router v0.5.30
+	webtyp.com/rpc v0.2.67
+	webtyp.com/storage v0.2.17
 )
 
 require (
@@ -23,7 +23,7 @@ require (
 	webtyp.com/crypto v0.0.34 // indirect
 	webtyp.com/definitioncheck v0.0.19 // indirect
 	webtyp.com/escape v0.1.0 // indirect
-	webtyp.com/events v0.1.23 // indirect
+	webtyp.com/events v0.1.24 // indirect
 	webtyp.com/fetch v0.1.34 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
 	webtyp.com/filetype v0.1.5 // indirect
@@ -32,7 +32,7 @@ require (
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/lang v0.1.25 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
-	webtyp.com/securityevent v0.0.13 // indirect
+	webtyp.com/securityevent v0.0.14 // indirect
 	webtyp.com/time v0.6.9 // indirect
 	webtyp.com/unixid v0.3.8 // indirect
 )
