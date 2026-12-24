@@ -4,12 +4,12 @@ go 1.26.8
 
 require (
 	webtyp.com/backoff v0.2.7
-	webtyp.com/crud v0.0.63
+	webtyp.com/crud v0.0.65
 	webtyp.com/events v0.1.24
 	webtyp.com/fetch v0.1.36
 	webtyp.com/fmt v1.0.6
 	webtyp.com/json v0.5.40
-	webtyp.com/model v0.2.38
+	webtyp.com/model v0.2.39
 	webtyp.com/router v0.5.31
 	webtyp.com/time v0.6.10
 )
