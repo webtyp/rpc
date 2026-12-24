@@ -4,7 +4,7 @@ go 1.26.8
 
 require (
 	webtyp.com/backoff v0.2.7
-	webtyp.com/crud v0.0.60
+	webtyp.com/crud v0.0.61
 	webtyp.com/events v0.1.24
 	webtyp.com/fetch v0.1.36
 	webtyp.com/fmt v1.0.4
